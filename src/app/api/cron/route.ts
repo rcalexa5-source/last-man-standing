@@ -11,8 +11,13 @@ export async function GET(request: NextRequest) {
   if (!process.env.CRON_SECRET || request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  const sb = supabaseAdmin();
-  const synced = await syncCompetitions(sb);
-  const settled = await settleLeagues(sb);
-  return NextResponse.json({ synced, settled });
+  try {
+    const sb = supabaseAdmin();
+    const synced = await syncCompetitions(sb);
+    const settled = await settleLeagues(sb);
+    return NextResponse.json({ synced, settled });
+  } catch (e) {
+    console.error("Cron failed", e);
+    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
+  }
 }
