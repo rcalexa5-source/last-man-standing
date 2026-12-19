@@ -60,7 +60,11 @@ export const footballData: SportsDataProvider = {
       headers: { "X-Auth-Token": process.env.FOOTBALL_DATA_API_KEY ?? "" },
       cache: "no-store",
     });
-    if (!res.ok) throw new Error(`football-data.org ${res.status}`);
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      const hint = res.status === 400 || res.status === 403 ? " (check FOOTBALL_DATA_API_KEY in Vercel)" : "";
+      throw new Error(`football-data.org returned ${res.status}${hint}: ${detail.slice(0, 160)}`);
+    }
     const body = (await res.json()) as { matches: FdMatch[] };
     return body.matches.map(mapMatch).filter((m): m is ProviderFixture => m !== null);
   },

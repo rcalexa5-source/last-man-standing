@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
+import { syncCompetitions } from "@/lib/sync";
 import { createLeague } from "./actions";
 
 export default async function NewLeague({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -9,9 +11,23 @@ export default async function NewLeague({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   const sb = await supabaseServer();
   const { data: comps } = await sb.from("competitions").select("id, name, season, round_label").eq("active", true);
-  const { data: rounds } = await sb
-    .from("rounds").select("competition_id, number, deadline")
-    .gt("deadline", new Date().toISOString()).order("number").limit(60);
+  const upcoming = () =>
+    sb.from("rounds").select("competition_id, number, deadline")
+      .gt("deadline", new Date().toISOString()).order("number").limit(200);
+  let { data: rounds } = await upcoming();
+
+  // First visit after setup: no fixtures yet, so load them now rather than
+  // waiting for the daily job.
+  let loadError: string | null = null;
+  if ((comps ?? []).length && !(rounds ?? []).length) {
+    try {
+      await syncCompetitions(supabaseAdmin());
+      ({ data: rounds } = await upcoming());
+    } catch (e) {
+      loadError = e instanceof Error ? e.message : String(e);
+      console.error("Fixture sync failed", e);
+    }
+  }
 
   return (
     <>
@@ -21,6 +37,9 @@ export default async function NewLeague({ searchParams }: { searchParams: Promis
           <h1 style={{ fontSize: 30 }}>Create a league</h1>
           <p className="muted small">Takes a minute. You&apos;ll get a link to share in your WhatsApp group.</p>
           {error && <p className="error">{error}</p>}
+          {!(comps ?? []).length && <p className="error">No competitions are set up yet. Run supabase/seed.sql in the Supabase SQL editor.</p>}
+          {loadError && <p className="error">Couldn&apos;t load fixtures: {loadError}</p>}
+          {!loadError && (comps ?? []).length > 0 && !(rounds ?? []).length && <p className="error">No upcoming rounds were found for this season.</p>}
           <label htmlFor="name">League name</label>
           <input id="name" name="name" required maxLength={40} placeholder="U12 Lions Last Man Standing" />
           <label htmlFor="club_name">Club or cause it supports</label>

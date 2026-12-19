@@ -5,7 +5,7 @@ import type { ProviderTeam } from "@/lib/providers/types";
 /** Pull fixtures and results for every active competition into the database. */
 export async function syncCompetitions(sb: SupabaseClient) {
   const { data: comps, error } = await sb.from("competitions").select("*").eq("active", true);
-  if (error) throw error;
+  if (error) throw new Error(`Reading competitions: ${error.message}`);
   const report: Record<string, number> = {};
 
   for (const c of comps ?? []) {
@@ -20,7 +20,7 @@ export async function syncCompetitions(sb: SupabaseClient) {
       [...teams.values()].map((t) => ({ sport: c.sport, external_id: t.externalId, name: t.name, short_name: t.shortName, color: t.color })),
       { onConflict: "sport,external_id" },
     ).select("id, external_id");
-    if (te) throw te;
+    if (te) throw new Error(`Saving teams: ${te.message}`);
     const teamId = new Map((teamRows ?? []).map((t) => [t.external_id as string, t.id as string]));
 
     // Rounds, with the deadline at the first kick-off that is still going ahead
@@ -30,7 +30,7 @@ export async function syncCompetitions(sb: SupabaseClient) {
       return { competition_id: c.id, number: n, deadline: ks[0] ?? null };
     });
     const { data: roundRows, error: re } = await sb.from("rounds").upsert(rounds, { onConflict: "competition_id,number" }).select("id, number");
-    if (re) throw re;
+    if (re) throw new Error(`Saving rounds: ${re.message}`);
     const roundId = new Map((roundRows ?? []).map((r) => [r.number as number, r.id as string]));
 
     // Fixtures
@@ -42,7 +42,7 @@ export async function syncCompetitions(sb: SupabaseClient) {
       })),
       { onConflict: "external_id" },
     );
-    if (fe) throw fe;
+    if (fe) throw new Error(`Saving fixtures: ${fe.message}`);
     report[`${c.name} ${c.season}`] = fixtures.length;
   }
   return report;
