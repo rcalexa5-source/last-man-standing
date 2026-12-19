@@ -1,103 +1,54 @@
-import Image from "next/image";
+import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
+import { currentUser, supabaseServer } from "@/lib/supabase/server";
 
-export default function Home() {
+export default async function Home() {
+  const user = await currentUser();
+  let mine: { status: string; leagues: { slug: string; name: string; club_name: string } }[] = [];
+  if (user) {
+    const sb = await supabaseServer();
+    const { data } = await sb.from("entries").select("status, leagues(slug, name, club_name)").eq("user_id", user.id);
+    mine = (data ?? []) as unknown as typeof mine;
+  }
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <>
+      <SiteHeader>
+        <div className="hero">
+          <div>
+            <h1>Pick one team a week. Last one standing wins.</h1>
+            <p>Run a free Last Man Standing for your club, school or group chat. We handle picks, results and knockouts, and your club collects donations along the way.</p>
+            <div className="row" style={{ marginTop: 18 }}>
+              <Link className="btn lime" href="/leagues/new">Create a league</Link>
+            </div>
+          </div>
         </div>
+      </SiteHeader>
+      <main className="wrap">
+        {user ? (
+          <div className="card">
+            <h2 style={{ fontSize: 24 }}>Your leagues</h2>
+            {mine.length === 0 ? (
+              <p className="muted">You haven&apos;t joined a league yet. Create one, or open an invite link from your group chat.</p>
+            ) : (
+              <table><tbody>
+                {mine.map((e) => (
+                  <tr key={e.leagues.slug}>
+                    <td><Link href={`/l/${e.leagues.slug}`}><b>{e.leagues.name}</b></Link><div className="muted small">{e.leagues.club_name}</div></td>
+                    <td><span className={`pill ${e.status}`}>{e.status === "alive" ? "Still in" : e.status === "winner" ? "Winner" : "Out"}</span></td>
+                  </tr>
+                ))}
+              </tbody></table>
+            )}
+          </div>
+        ) : (
+          <div className="grid2">
+            <div className="card"><h3>How it works</h3><ul className="rules">
+              <li>Pick one team to win each round.</li><li>Win and you&apos;re through. Lose or draw and you&apos;re out.</li>
+              <li>You can&apos;t pick the same team twice.</li><li>The last player left wins the prize.</li></ul></div>
+            <div className="card"><h3>For clubs</h3><p className="muted">Entry is free, with a suggested donation that goes straight to your club. Prizes come from sponsors, never from players&apos; money.</p></div>
+          </div>
+        )}
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+    </>
   );
 }
