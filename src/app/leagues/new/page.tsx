@@ -10,7 +10,7 @@ export default async function NewLeague({ searchParams }: { searchParams: Promis
   if (!user) redirect("/login?next=/leagues/new");
   const { error } = await searchParams;
   const sb = await supabaseServer();
-  const { data: comps } = await sb.from("competitions").select("id, name, season, round_label").eq("active", true);
+  const { data: comps, error: compsError } = await sb.from("competitions").select("id, name, season, round_label").eq("active", true);
   const upcoming = () =>
     sb.from("rounds").select("competition_id, number, deadline")
       .gt("deadline", new Date().toISOString()).order("number").limit(200);
@@ -37,7 +37,8 @@ export default async function NewLeague({ searchParams }: { searchParams: Promis
           <h1 style={{ fontSize: 30 }}>Create a league</h1>
           <p className="muted small">Takes a minute. You&apos;ll get a link to share in your WhatsApp group.</p>
           {error && <p className="error">{error}</p>}
-          {!(comps ?? []).length && <p className="error">No competitions are set up yet. Run supabase/seed.sql in the Supabase SQL editor.</p>}
+          {compsError && <p className="error">Couldn&apos;t read competitions: {compsError.message}. If it says permission denied, run supabase/migrations/0002_grants.sql in the Supabase SQL editor.</p>}
+          {!compsError && !(comps ?? []).length && <p className="error">No competitions are set up yet. Run supabase/seed.sql in the Supabase SQL editor.</p>}
           {loadError && <p className="error">Couldn&apos;t load fixtures: {loadError}</p>}
           {!loadError && (comps ?? []).length > 0 && !(rounds ?? []).length && <p className="error">No upcoming rounds were found for this season.</p>}
           <label htmlFor="name">League name</label>

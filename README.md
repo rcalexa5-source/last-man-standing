@@ -25,7 +25,7 @@ collect optional donations on their own donation page, so the platform never hol
 ## Set up
 
 1. **Supabase.** Create a project at [supabase.com](https://supabase.com). In the SQL editor, run
-   `supabase/migrations/0001_init.sql`, then `supabase/seed.sql`.
+   `supabase/migrations/0001_init.sql`, then `supabase/migrations/0002_grants.sql`, then `supabase/seed.sql`.
    Under Authentication > URL configuration, set the Site URL to your app's URL and add
    `https://YOUR-APP/auth/callback` as a redirect URL.
 2. **football-data.org.** Register for a free API key at
