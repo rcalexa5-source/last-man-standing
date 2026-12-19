@@ -1,21 +1,12 @@
 import Link from "next/link";
+import { FieldLines, Logo, type Sport } from "@/components/Field";
 import { currentUser } from "@/lib/supabase/server";
 
-export function Logo() {
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="18" fill="#fff" />
-      <path d="M20 8l7 5-3 8h-8l-3-8z" fill="#0f4d32" />
-      <path d="M13 13l-6 3M27 13l6 3M16 21l-4 7M24 21l4 7" stroke="#0f4d32" strokeWidth="2" />
-    </svg>
-  );
-}
-
-export async function TopBar() {
+export async function TopBar({ sport }: { sport: Sport }) {
   const user = await currentUser();
   return (
     <div className="top">
-      <Link href="/" className="brand"><Logo />Last Man Standing</Link>
+      <Link href="/" className="brand"><Logo sport={sport} />Last Man Standing</Link>
       <nav>
         <Link href="/leagues/new">Create a league</Link>
         {user ? (
@@ -28,11 +19,12 @@ export async function TopBar() {
   );
 }
 
-export async function SiteHeader({ children }: { children?: React.ReactNode }) {
+export async function SiteHeader({ children, sport = "soccer" }: { children?: React.ReactNode; sport?: Sport }) {
   return (
     <header className="site">
+      <FieldLines sport={sport} />
       <div className="wrap">
-        <TopBar />
+        <TopBar sport={sport} />
         {children}
       </div>
     </header>

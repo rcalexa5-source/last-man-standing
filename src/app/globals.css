@@ -1,6 +1,9 @@
 :root{color-scheme:light dark;--font-display:Archivo;--font-body:Inter;
---bg:light-dark(#f3f5f2,#0c1410);--card:light-dark(#fff,#15211b);--ink:light-dark(#12201a,#e9f1ec);--mut:light-dark(#5c6b63,#9db0a5);
---line:light-dark(#dfe6e1,#25352d);--pitch:#0f4d32;--pitch2:#13623f;--lime:#d8f26b;--red:#ff5a36;--wa:#25d366}
+--bg:light-dark(#f1f4ef,#0b130e);--card:light-dark(#fff,#142019);--ink:light-dark(#12201a,#e9f1ec);--mut:light-dark(#5c6b63,#9db0a5);
+--line:light-dark(#dfe6e1,#25352d);--pitch:#0f4d32;--pitch2:#13623f;--lime:#d8f26b;--red:#ff5a36;--wa:#25d366;
+/* Sport theme: soccer by default, overridden by [data-sport=nfl] */
+--turf1:#1f7a3f;--turf2:#1a6e38;--stripe:64px;--accent:var(--lime);--accent-ink:#12201a;--board:#08120c;--led:#d8f26b}
+[data-sport=nfl]{--turf1:#2c6b2f;--turf2:#2c6b2f;--pitch:#13294b;--pitch2:#1f3f73;--accent:#ffb81c;--accent-ink:#1a1305;--board:#0b1220;--led:#ffb81c}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-body),system-ui,sans-serif;overflow-x:clip}
@@ -10,7 +13,14 @@ button{cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
-header.site{background:linear-gradient(160deg,var(--pitch),var(--pitch2));color:#fff;padding:18px 0 26px}
+header.site{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:18px 0 28px;
+background:repeating-linear-gradient(90deg,var(--turf1) 0 var(--stripe),var(--turf2) var(--stripe) calc(var(--stripe)*2));
+box-shadow:inset 0 -60px 80px -40px #0006,inset 0 40px 60px -30px #0005}
+header.site::after{content:"";position:absolute;inset:auto 0 0;height:6px;background:var(--accent);z-index:-1}
+header.site .field{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.22;pointer-events:none}
+header.site .field .endzone{fill:var(--pitch)}
+[data-sport=nfl] header.site .field{opacity:.3}
+header.site h1{text-shadow:0 2px 12px #0005}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font:800 18px var(--font-display),sans-serif;text-decoration:none;color:#fff}
 .brand svg{width:34px;height:34px}
@@ -18,17 +28,19 @@ header.site{background:linear-gradient(160deg,var(--pitch),var(--pitch2));color:
 .top nav a{color:#fff;text-decoration:none;font-weight:600}
 nav.tabs{display:flex;gap:6px;margin-top:18px;overflow-x:auto}
 nav.tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600;opacity:.8}
-nav.tabs a[aria-current=page]{background:#ffffff26;opacity:1}
+nav.tabs a[aria-current=page]{background:#0003;opacity:1;box-shadow:inset 0 -3px 0 var(--accent)}
 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:end}
 .hero h1{font-size:clamp(30px,5vw,48px)}
-.hero p{margin:8px 0 0;color:#d6e8dd;max-width:60ch}
+.hero p{margin:8px 0 0;color:#e4f0e8;max-width:60ch;text-shadow:0 1px 6px #0006}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.kpi{background:#ffffff14;border-radius:14px;padding:12px}
-.kpi b{display:block;font:800 clamp(24px,4vw,34px) var(--font-display),sans-serif}
-.kpi span{font-size:13px;color:#cfe3d7}
-.kpi.hi b{color:var(--lime)}
+.kpis{background:var(--board);border:3px solid #ffffff2e;border-radius:12px;padding:8px;box-shadow:0 10px 30px #0006;gap:6px}
+.kpi{background:#ffffff0d;border-radius:6px;padding:10px 10px 8px;text-align:center}
+.kpi b{display:block;font:800 clamp(26px,4vw,38px)/1.1 var(--font-display),sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 12px #ffffff40}
+.kpi span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffffffa8;margin-top:2px}
+.kpi.hi b{color:var(--led);text-shadow:0 0 14px color-mix(in srgb,var(--led) 55%,transparent)}
+[data-sport=nfl] .hero h1{text-transform:uppercase;font-style:italic;letter-spacing:.01em}
 main.wrap{padding-top:24px;padding-bottom:48px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;border-top:4px solid var(--pitch2)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
 .stackv{display:grid;gap:18px;align-content:start}
 .muted{color:var(--mut)}
@@ -36,7 +48,7 @@ main.wrap{padding-top:24px;padding-bottom:48px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;min-height:46px;font-weight:700;background:var(--pitch);color:#fff;text-decoration:none}
 .btn.alt{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
 .btn.wa{background:var(--wa);color:#08311a}
-.btn.lime{background:var(--lime);color:#12201a}
+.btn.lime{background:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
@@ -57,7 +69,16 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .pill.alive{background:#d8f26b;color:#24400a}
 .pill.out{background:#ffe1d9;color:#9a2a10}
-.pill.winner{background:var(--pitch);color:#fff}
+.pill.winner{background:#f2c230;color:#3a2a00}
+.pill.winner::before{content:"\2605  "}
+/* Soccer: knocked out players get a red card */
+[data-sport=soccer] .pill.out{background:transparent;color:light-dark(#c4161c,#ff7a70);padding-left:2px}
+[data-sport=soccer] .pill.out::before{content:"";display:inline-block;width:10px;height:14px;border-radius:2px;background:#e3191f;margin-right:7px;vertical-align:-2px;transform:rotate(8deg);box-shadow:0 1px 2px #0004}
+/* NFL: knocked out players get a yellow penalty flag */
+[data-sport=nfl] .pill.out{background:#fde047;color:#3b2f00}
+td.pos,th.pos{width:1%;text-align:center;font-variant-numeric:tabular-nums;font-weight:800;color:var(--mut)}
+tr.alive td.pos,tr.winner td.pos{color:var(--pitch2);box-shadow:inset 4px 0 0 var(--pitch2)}
+tr.out td{opacity:.75}
 .hist{display:flex;gap:4px;flex-wrap:wrap}
 .hist span{font-size:12px;padding:2px 6px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
 .hist span.lost{text-decoration:line-through;color:var(--red)}

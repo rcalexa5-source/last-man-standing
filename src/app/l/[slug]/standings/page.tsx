@@ -18,10 +18,11 @@ export default async function Standings({ params }: { params: Promise<{ slug: st
       <div className="spread"><h2 style={{ fontSize: 26 }}>Standings</h2><span className="muted small">{standing} of {entries.length} still standing</span></div>
       <div className="scroll" style={{ marginTop: 10 }}>
         <table>
-          <thead><tr><th>Player</th><th>Status</th><th>Picks so far</th></tr></thead>
+          <thead><tr><th className="pos" aria-label="Position">#</th><th>Player</th><th>Status</th><th>Picks so far</th></tr></thead>
           <tbody>
-            {rows.map((e) => (
-              <tr key={e.id}>
+            {rows.map((e, i) => (
+              <tr key={e.id} className={e.status}>
+                <td className="pos">{i + 1}</td>
                 <td><b>{e.display_name}</b>{me?.id === e.id && <span className="muted small"> (you)</span>}</td>
                 <td><span className={`pill ${e.status}`}>{e.status === "alive" ? "In" : e.status === "winner" ? "Winner" : `Out, ${label.toLowerCase()} ${e.eliminated_round}`}</span></td>
                 <td><div className="hist">
